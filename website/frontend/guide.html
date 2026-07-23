@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide | OmniDetect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav>
+        <div class="container nav-content">
+            <div class="nav-brand">
+                <a href="/">
+                    <img src="/assets/prism_logo.png" alt="Samsung PRISM Logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIGZpbGw9IiMxNDI4QTAiLz48dGV4dCB4PSIxNiIgeT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+';" />
+                    <span>OmniDetect</span>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/analyzer">Analyzer</a>
+                <a href="/batch">Batch</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/cost">Cost</a>
+                <a href="/guide" class="active">Guide</a>
+                <a href="/about">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <h1 class="mb-4">Documentation</h1>
+
+            <div class="card mb-4">
+                <h3>Running Locally</h3>
+                <p>Install dependencies and start the server from the repository root:</p>
+                <pre style="background:#000; border:1px solid var(--border-subtle); border-radius:var(--border-radius-sm); padding:1rem; overflow-x:auto; font-size:.85rem;"><code>pip install -e .
+pip install -r website/backend/requirements.txt
+python website/run.py</code></pre>
+                <p class="mb-0">The site is served at <code>http://localhost:8000</code>. The backend loads whichever trained model it finds first in <code>artifacts/enhanced</code>, then <code>artifacts/hc3_text_baseline</code>, then <code>artifacts/hc3_text_baseline_smoke</code>.</p>
+            </div>
+
+            <div class="card mb-4">
+                <h3>Architecture</h3>
+                <p>The backend is a single FastAPI app that serves both the static frontend and the JSON API from the same origin, so there is no CORS boundary between them in normal use. Text detection runs a three-signal ensemble (<code>PrismEnsemble</code>): TF-IDF/LSA + stylometric features through a gradient-boosted classifier, DistilGPT-2 perplexity, and rule-based linguistic pattern matching. Only the text signal has a trained model today — image, audio, and video are architected as peer modalities but not yet implemented (see "Integrating a New Modality" below).</p>
+            </div>
+
+            <div class="card mb-4">
+                <h3>Folder Structure</h3>
+                <pre style="background:#000; border:1px solid var(--border-subtle); border-radius:var(--border-radius-sm); padding:1rem; overflow-x:auto; font-size:.85rem;"><code>src/prism_text_detector/   Text detection package (features, ensemble, training, CLI)
+website/backend/           FastAPI app, model loader, cost metrics
+website/frontend/          Static HTML/CSS/JS frontend
+artifacts/                 Trained model.pkl + metrics.json per training run
+examples/                  Small fixture datasets
+tests/                     pytest suite for the text module</code></pre>
+            </div>
+
+            <div class="card mb-4">
+                <h3>API Endpoints</h3>
+                <table style="width: 100%;">
+                    <tr><th>Endpoint</th><th>Description</th></tr>
+                    <tr><td><code>GET /api/health</code></td><td>Model load status</td></tr>
+                    <tr><td><code>POST /api/analyze</code></td><td>Analyze a block of text</td></tr>
+                    <tr><td><code>POST /api/upload</code></td><td>Analyze an uploaded file (text formats analyzed; image/audio/video return a pending-integration response)</td></tr>
+                    <tr><td><code>POST /api/analyze/batch</code></td><td>Analyze multiple texts at once</td></tr>
+                    <tr><td><code>GET /api/metrics</code></td><td>Trained-model evaluation metrics + recent predictions</td></tr>
+                    <tr><td><code>GET /api/model-info</code></td><td>Ensemble signal weights and versions</td></tr>
+                    <tr><td><code>GET /api/cost</code></td><td>Live measured latency, memory, and model-size figures</td></tr>
+                    <tr><td><code>GET /api/system-info</code></td><td>Per-modality status (active vs. pending)</td></tr>
+                    <tr><td><code>POST /api/feedback</code></td><td>Record a reviewer's confirmation/correction of a verdict (human-in-the-loop)</td></tr>
+                    <tr><td><code>GET /api/feedback/summary</code></td><td>Aggregate counts of collected feedback</td></tr>
+                </table>
+                <p class="text-sm text-muted mt-2 mb-0">Full interactive API reference (request/response schemas, try-it-out): <a href="/docs">Swagger UI at /docs</a>.</p>
+            </div>
+
+            <div class="card mb-4">
+                <h3>Integrating a New Modality</h3>
+                <p>Image, audio, and video are not stubbed at the model layer — they don't exist yet. To plug a real detector into <code>/api/upload</code> in <code>website/backend/app.py</code>, replace that file type's placeholder branch with a call into your model and return a response shaped like this (the fields the frontend already knows how to render):</p>
+                <pre style="background:#000; border:1px solid var(--border-subtle); border-radius:var(--border-radius-sm); padding:1rem; overflow-x:auto; font-size:.85rem;"><code>{
+  "verdict": "Likely AI-Generated" | "Likely Human" | ...,
+  "confidence": "high" | "medium" | "low" | ...,
+  "authenticity_score": 0-100,
+  "explanation": "human-readable reasoning",
+  "signals": { "your_signal_name": { "score": 0-1, "label": "..." } },
+  "linguistic_flags": [],
+  "sentences": [],
+  "media_type": "image" | "audio" | "video",
+  "filename": "..."
+}</code></pre>
+                <p class="mb-0">Then flip that modality's status to <code>"active"</code> in the <code>/api/system-info</code> handler so the dashboard and homepage reflect it automatically — nothing else in the frontend needs to change.</p>
+            </div>
+
+            <div class="card mb-4">
+                <h3>Human-in-the-Loop Feedback</h3>
+                <p>Every analyzer result includes a "Was this correct?" prompt. Confirmations and corrections are appended to <code>artifacts/feedback/reviewed.jsonl</code> in the same <code>{"text", "label"}</code> shape <code>data_hc3.py</code> already reads — so once enough feedback accumulates, it's usable directly as a <code>--data</code> source for retraining, or concatenated with the main HC3 file:</p>
+                <pre style="background:#000; border:1px solid var(--border-subtle); border-radius:var(--border-radius-sm); padding:1rem; overflow-x:auto; font-size:.85rem;"><code>python -m prism_text_detector.train_baseline \
+    --data artifacts/feedback/reviewed.jsonl \
+    --out artifacts/retrained --mode enhanced</code></pre>
+                <p class="mb-0">This is deliberately a manual loop, not automatic retraining — a person decides when there's enough reviewed data to justify a new training run. See the dashboard for how much feedback has been collected so far.</p>
+            </div>
+
+            <div class="card mb-4">
+                <h3>Ensemble Signal Weights Are Learned, Not Fixed</h3>
+                <p class="mb-0">The three signal weights are fit by a logistic-regression meta-learner (<code>fit_combiner()</code> in <code>ensemble.py</code>) on validation data during training, not hand-picked constants. If a saved model predates this (no <code>combiner</code> in its <code>ensemble_meta.json</code>), or the combiner was fit expecting perplexity and it isn't available right now, the ensemble falls back to a fixed weighted average automatically.</p>
+            </div>
+
+            <div class="card">
+                <h3>Future Extensions</h3>
+                <p class="mb-0">Planned next steps for the text track: retrain on a grouped (leakage-safe) split with the full HC3 dataset (now that the split and combiner-fitting code support it), add a second AI-generator source beyond ChatGPT-3.5 for cross-model evaluation, and route perplexity selectively instead of running it on every request (see the cost dashboard for where a two-stage cost-aware router would fit).</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

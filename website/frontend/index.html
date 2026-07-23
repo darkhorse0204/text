@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniDetect | AI Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <nav>
+        <div class="container nav-content">
+            <div class="nav-brand">
+                <img src="/assets/prism_logo.png" alt="Samsung PRISM Logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIGZpbGw9IiMxNDI4QTAiLz48dGV4dCB4PSIxNiIgeT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+';" />
+                <span>OmniDetect</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="active">Home</a>
+                <a href="/analyzer">Analyzer</a>
+                <a href="/batch">Batch</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/cost">Cost</a>
+                <a href="/guide">Guide</a>
+                <a href="/about">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="container" style="padding: 4rem 1.5rem 3rem; text-align: center;">
+            <h1 class="text-gradient" style="font-size:2.75rem; margin-bottom:1rem;">Cost-Aware AI Detection Platform</h1>
+            <p style="font-size:1.1rem; max-width:600px; margin:0 auto 1.5rem;">Upload text or documents to detect AI-generated content with our multi-signal ensemble. Image, audio, and video detection share the same architecture and are actively being integrated by their respective tracks.</p>
+            
+            <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 2rem;">
+                <a href="/analyzer" class="btn btn-primary">Try Analyzer</a>
+                <a href="/about" class="btn btn-secondary">Learn How It Works</a>
+            </div>
+        </section>
+
+        <section class="container mt-4">
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-value text-gradient" id="stat-accuracy">--</div>
+                    <div>Accuracy (Text)</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value text-gradient" id="stat-fpr">--</div>
+                    <div>False Positive Rate</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value text-gradient" id="stat-modalities">--</div>
+                    <div>Modalities Active</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value text-gradient">100%</div>
+                    <div>Local Processing</div>
+                </div>
+            </div>
+            <p class="text-center text-muted text-sm">Live numbers from the running model — see the <a href="/dashboard">dashboard</a> and <a href="/cost">cost analysis</a> for details.</p>
+        </section>
+
+        <section class="container mt-4">
+            <h2 class="text-center mb-4">Why OmniDetect?</h2>
+            <div class="features-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                <div class="card">
+                    <h3>One Architecture, Four Modalities</h3>
+                    <p>Text detection is live today. Image, audio, and video detection share the same API contract and dashboard, and are being integrated as each track's model becomes available — see the <a href="/guide">guide</a> for the integration status.</p>
+                </div>
+                <div class="card">
+                    <h3>Explainable Verdicts</h3>
+                    <p>Get clear, natural-language explanations of why text was flagged: sentence-by-sentence highlights, per-signal scores, and the specific stylometric features driving the verdict.</p>
+                </div>
+                <div class="card">
+                    <h3>Multi-Signal, Not Single-Metric</h3>
+                    <p>The text detector combines three independent signals — stylometry, perplexity, and linguistic patterns — so evading one signal alone isn't enough, a common weakness in detectors that rely on a single metric.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            OmniDetect - A Samsung PRISM Project &copy; 2026
+        </div>
+    </footer>
+    
+    <script src="/js/app.js"></script>
+    <script src="/js/index.js"></script>
+</body>
+</html>
